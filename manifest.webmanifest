@@ -1,0 +1,9 @@
+{
+  "name": "HYROX Coach",
+  "short_name": "HYROX",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101418",
+  "theme_color": "#101418",
+  "description": "记录 HYROX 训练数据，分析短板并生成训练建议。"
+}

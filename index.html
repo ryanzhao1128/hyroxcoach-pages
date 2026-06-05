@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101418" />
+    <title>HYROX Coach</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero-panel">
+        <div class="hero-copy">
+          <p class="eyebrow">HYROX Coach</p>
+          <h1>训练记录、配速分析和下一步建议</h1>
+          <p>把每次跑步、功能站和心率感觉沉淀下来，自动识别短板，并给出下一周训练重点。</p>
+        </div>
+        <div class="race-strip" aria-label="HYROX training route visual">
+          <div class="lane"></div>
+          <div class="station sled">Sled</div>
+          <div class="station row">Row</div>
+          <div class="station wall">Wall</div>
+        </div>
+      </section>
+
+      <section class="metrics-grid" aria-label="训练概览">
+        <article class="metric-card">
+          <span>本周训练</span>
+          <strong id="weekSessions">0</strong>
+          <small>sessions</small>
+        </article>
+        <article class="metric-card">
+          <span>平均强度</span>
+          <strong id="avgRpe">0.0</strong>
+          <small>RPE</small>
+        </article>
+        <article class="metric-card">
+          <span>预计完赛</span>
+          <strong id="raceEstimate">--</strong>
+          <small>min</small>
+        </article>
+      </section>
+
+      <section class="tabs" aria-label="主功能">
+        <button class="tab-button active" data-tab="log" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"></path><path d="M8 8h8M8 12h8M8 16h5"></path></svg>
+          记录
+        </button>
+        <button class="tab-button" data-tab="analytics" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"></path><path d="M7 16V9M12 16V5M17 16v-4"></path></svg>
+          分析
+        </button>
+        <button class="tab-button" data-tab="coach" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.4 7.8-8 9-4.6-1.2-8-4-8-9V7z"></path><path d="M9 12l2 2 4-5"></path></svg>
+          指导
+        </button>
+        <button class="tab-button" data-tab="pro" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l4 9h8l4-9-5 4-3-6-3 6z"></path></svg>
+          Pro
+        </button>
+      </section>
+
+      <section class="tab-panel active" id="log">
+        <form class="entry-form" id="sessionForm">
+          <div class="form-row two">
+            <label>
+              日期
+              <input id="dateInput" type="date" required />
+            </label>
+            <label>
+              类型
+              <select id="typeInput">
+                <option value="HYROX模拟">HYROX模拟</option>
+                <option value="跑步间歇">跑步间歇</option>
+                <option value="功能力量">功能力量</option>
+                <option value="耐力恢复">耐力恢复</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-row two">
+            <label>
+              总时长
+              <input id="durationInput" type="number" min="1" step="1" placeholder="分钟" required />
+            </label>
+            <label>
+              跑步距离
+              <input id="runInput" type="number" min="0" step="0.1" placeholder="公里" required />
+            </label>
+          </div>
+
+          <div class="station-grid">
+            <label>
+              SkiErg
+              <input id="skiInput" type="number" min="0" step="1" placeholder="秒" />
+            </label>
+            <label>
+              Sled Push
+              <input id="pushInput" type="number" min="0" step="1" placeholder="秒" />
+            </label>
+            <label>
+              Row
+              <input id="rowInput" type="number" min="0" step="1" placeholder="秒" />
+            </label>
+            <label>
+              Wall Balls
+              <input id="wallInput" type="number" min="0" step="1" placeholder="秒" />
+            </label>
+          </div>
+
+          <label>
+            体感强度 <span id="rpeValue">7</span>
+            <input id="rpeInput" type="range" min="1" max="10" value="7" />
+          </label>
+
+          <label>
+            备注
+            <textarea id="noteInput" rows="3" placeholder="例如：推雪橇后心率恢复慢，最后100个Wall Balls断组明显"></textarea>
+          </label>
+
+          <button class="primary-button" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            保存训练
+          </button>
+        </form>
+
+        <div class="section-head">
+          <h2>最近记录</h2>
+          <button class="icon-button" id="seedButton" type="button" aria-label="载入示例数据" title="载入示例数据">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 4v6M17 4v6M6 14h5M6 18h9"></path></svg>
+          </button>
+        </div>
+        <div class="session-list" id="sessionList"></div>
+      </section>
+
+      <section class="tab-panel" id="analytics">
+        <div class="chart-card">
+          <div class="section-head">
+            <h2>能力雷达</h2>
+            <span id="sampleSize">0 条记录</span>
+          </div>
+          <canvas id="radarCanvas" width="320" height="320"></canvas>
+        </div>
+
+        <div class="insight-list" id="insightList"></div>
+      </section>
+
+      <section class="tab-panel" id="coach">
+        <article class="coach-card">
+          <div>
+            <span class="tag">本周建议</span>
+            <h2 id="coachTitle">先建立你的训练基线</h2>
+          </div>
+          <p id="coachBody">记录 2-3 次训练后，我会根据跑步配速、功能站耗时和RPE给出更具体的训练安排。</p>
+        </article>
+
+        <div class="plan-list" id="planList"></div>
+      </section>
+
+      <section class="tab-panel" id="pro">
+        <article class="pricing-panel">
+          <span class="tag">盈利模式</span>
+          <h2>HYROX Coach Pro</h2>
+          <p>免费版保留基础记录和周概览；Pro 解锁深度分析、个性化周期计划、比赛配速策略和教练报告。</p>
+          <div class="price-row">
+            <strong>¥28</strong>
+            <span>/ 月</span>
+          </div>
+          <button class="primary-button" id="upgradeButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+            解锁高级分析
+          </button>
+        </article>
+
+        <div class="feature-table">
+          <div><span>训练记录</span><strong>免费</strong></div>
+          <div><span>周趋势和短板识别</span><strong>免费</strong></div>
+          <div><span>AI 周计划和比赛策略</span><strong>Pro</strong></div>
+          <div><span>教练端报告导出</span><strong>Pro</strong></div>
+          <div><span>品牌课程 / 训练营分销</span><strong>B2B</strong></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
